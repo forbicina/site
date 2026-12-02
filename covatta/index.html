@@ -782,7 +782,7 @@
     }
 
     /* Countdown concerto */
-    #countdown-card {
+    #countdown-card, #conteggio-18-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -790,13 +790,13 @@
       flex-wrap: wrap;
     }
 
-    #countdown-card .etichetta {
+    #countdown-card .etichetta, #conteggio-18-card .etichetta {
       font-family: 'Helvetica Neue', serif;
       font-size: .95rem;
       color: var(--tenue);
     }
 
-    #countdown-card .numero {
+    #countdown-card .numero, #conteggio-18-card .numero {
       font-size: 1.9rem;
       font-weight: 600;
       color: var(--oro);
@@ -900,6 +900,11 @@
         <div class="card" id="countdown-card">
           <div class="etichetta">Yoko Kanno · Piano Me · Milano</div>
           <div class="numero" id="countdown-numero"></div>
+        </div>
+
+        <div class="card" id="conteggio-18-card">
+          <div class="etichetta">Last contact</div>
+          <div class="numero" id="conteggio-18-numero"></div>
         </div>
 
       </div>
@@ -1463,14 +1468,27 @@
 
     const inizioConteggio = new Date("2026-11-04T00:00:20");
     const numeroConcerto = document.getElementById("countdown-numero");
-    function aggiornaConteggio() {
-      const totale = Math.max(0, Math.floor((new Date() - inizioConteggio) / 1000));
+    // Il secondo conteggio parte dalle 18:00 del 2 dicembre: prima è negativo
+    const inizio18 = new Date("2026-12-02T18:00:00");
+    const numero18 = document.getElementById("conteggio-18-numero");
+
+    function formattaDurata(secondiTotali) {
+      const segno = secondiTotali < 0 ? "−" : "";
+      const totale = Math.abs(secondiTotali);
       const giorni = Math.floor(totale / 86400);
       const ore = Math.floor(totale % 86400 / 3600);
       const minuti = Math.floor(totale % 3600 / 60);
       const secondi = totale % 60;
       const due = n => String(n).padStart(2, "0");
-      numeroConcerto.textContent = `${giorni}:${due(ore)}:${due(minuti)}:${due(secondi)}`;
+      return `${segno}${giorni}:${due(ore)}:${due(minuti)}:${due(secondi)}`;
+    }
+
+    function aggiornaConteggio() {
+      const adesso = new Date();
+      numeroConcerto.textContent =
+        formattaDurata(Math.max(0, Math.floor((adesso - inizioConteggio) / 1000)));
+      // trunc, non floor: verso lo zero da entrambi i lati, così non salta il secondo zero
+      numero18.textContent = formattaDurata(Math.trunc((adesso - inizio18) / 1000));
     }
     aggiornaConteggio();
     setInterval(aggiornaConteggio, 1000);
